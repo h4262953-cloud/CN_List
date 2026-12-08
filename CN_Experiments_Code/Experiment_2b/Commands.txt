@@ -1,0 +1,90 @@
+// Experiment 2(b): Switch and Router Configuration Using Cisco Packet Tracer
+//
+// Problem Statement:
+// To configure switches and routers using Cisco Packet Tracer, assign IP addresses, configure switch ports, and
+// establish connectivity between different networks.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+// Topology: R1 (G0/0) -- SW1 (G0/1 trunk); PC0, PC1 on SW1 Fa0/1-2 (VLAN 10);
+//           PC2, PC3 on SW1 Fa0/11-12 (VLAN 20).
+// PCs: PC0 192.168.10.11, PC1 192.168.10.12 (gw 192.168.10.1); PC2 192.168.20.11, PC3 192.168.20.12 (gw 192.168.20.1); mask 255.255.255.0
+
+// ---------------- SW1 ----------------
+enable
+configure terminal
+hostname SW1
+no ip domain-lookup
+enable secret class62
+service password-encryption
+banner motd #Authorized access only#
+line console 0
+ password cisco
+ login
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+vlan 10
+ name CSE
+ exit
+vlan 20
+ name IT
+ exit
+interface range FastEthernet0/1 - 2
+ switchport mode access
+ switchport access vlan 10
+ exit
+interface range FastEthernet0/11 - 12
+ switchport mode access
+ switchport access vlan 20
+ exit
+interface GigabitEthernet0/1
+ switchport mode trunk
+ exit
+interface vlan 10
+ ip address 192.168.10.2 255.255.255.0
+ no shutdown
+ exit
+ip default-gateway 192.168.10.1
+end
+write memory
+
+// ---------------- R1 (router on a stick) ----------------
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+enable secret class62
+service password-encryption
+banner motd #Authorized access only#
+line console 0
+ password cisco
+ login
+ exit
+line vty 0 4
+ password cisco
+ login
+ exit
+interface GigabitEthernet0/0
+ no shutdown
+ exit
+interface GigabitEthernet0/0.10
+ description CSE VLAN gateway
+ encapsulation dot1Q 10
+ ip address 192.168.10.1 255.255.255.0
+ exit
+interface GigabitEthernet0/0.20
+ description IT VLAN gateway
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+ exit
+end
+write memory
+
+// ---------------- verify ----------------
+show vlan brief
+show interfaces trunk
+show ip interface brief
+ping 192.168.20.11        // from PC0 (inter-VLAN routing)

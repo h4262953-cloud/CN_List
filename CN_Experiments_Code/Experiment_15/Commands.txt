@@ -1,0 +1,84 @@
+// Experiment 15: Subnetting and IP Addressing Using Cisco Packet Tracer
+//
+// Problem Statement:
+// To design and configure an IP addressing scheme using subnetting in Cisco Packet Tracer and verify
+// communication between devices.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+// Network 192.168.10.0/24 split with VLSM: LAN-A 100 hosts /25, LAN-B 50 hosts /26, LAN-C 25 hosts /27, links /30.
+// LAN-A 192.168.10.0/25  LAN-B 192.168.10.128/26  LAN-C 192.168.10.192/27  R1-R2 192.168.10.224/30  R2-R3 192.168.10.228/30
+// PCs: A1 .10 A2 .11 (gw .1, /25) | B1 .138 B2 .139 (gw .129, /26) | C1 .202 C2 .203 (gw .193, /27)
+
+// ---------------- R1 ----------------
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+interface GigabitEthernet0/0
+ description LAN-A 100 hosts /25
+ ip address 192.168.10.1 255.255.255.128
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description Link R1-R2 /30
+ ip address 192.168.10.225 255.255.255.252
+ no shutdown
+ exit
+ip route 192.168.10.128 255.255.255.192 192.168.10.226
+ip route 192.168.10.192 255.255.255.224 192.168.10.226
+ip route 192.168.10.228 255.255.255.252 192.168.10.226
+end
+write memory
+
+// ---------------- R2 ----------------
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+interface GigabitEthernet0/0
+ description LAN-B 50 hosts /26
+ ip address 192.168.10.129 255.255.255.192
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description Link R1-R2 /30
+ ip address 192.168.10.226 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ description Link R2-R3 /30
+ ip address 192.168.10.229 255.255.255.252
+ no shutdown
+ exit
+ip route 192.168.10.0 255.255.255.128 192.168.10.225
+ip route 192.168.10.192 255.255.255.224 192.168.10.230
+end
+write memory
+
+// ---------------- R3 ----------------
+enable
+configure terminal
+hostname R3
+no ip domain-lookup
+interface GigabitEthernet0/0
+ description LAN-C 25 hosts /27
+ ip address 192.168.10.193 255.255.255.224
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ description Link R2-R3 /30
+ ip address 192.168.10.230 255.255.255.252
+ no shutdown
+ exit
+ip route 192.168.10.0 255.255.255.128 192.168.10.229
+ip route 192.168.10.128 255.255.255.192 192.168.10.229
+ip route 192.168.10.224 255.255.255.252 192.168.10.229
+end
+write memory
+
+// ---------------- verify ----------------
+show ip route
+show ip interface brief
+ping 192.168.10.202        // from PC-A1
+tracert 192.168.10.202

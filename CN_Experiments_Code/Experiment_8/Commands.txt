@@ -1,0 +1,98 @@
+// Experiment 8: Dynamic Routing using Single-Area OSPFv2
+//
+// Problem Statement:
+// Deploy dynamic routing using single-area OSPFv2 in a network of routers and verify the routing tables and
+// connectivity.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+// Topology: R1, R2, R3 in a triangle (G0/1-G0/1 R1-R2, R2 G0/2 - R3 G0/1, R1 G0/2 - R3 G0/2), one PC per router on G0/0.
+// PC1 192.168.1.10 gw .1 | PC2 192.168.2.10 gw .1 | PC3 192.168.3.10 gw .1 (mask 255.255.255.0)
+
+// ---------------- R1 ----------------
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.0.12.1 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 10.0.13.1 255.255.255.252
+ no shutdown
+ exit
+router ospf 10
+ router-id 1.1.1.1
+ network 192.168.1.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.13.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R2 ----------------
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 192.168.2.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.0.12.2 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 10.0.23.1 255.255.255.252
+ no shutdown
+ exit
+router ospf 10
+ router-id 2.2.2.2
+ network 192.168.2.0 0.0.0.255 area 0
+ network 10.0.12.0 0.0.0.3 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R3 ----------------
+enable
+configure terminal
+hostname R3
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 192.168.3.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.0.23.2 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 10.0.13.2 255.255.255.252
+ no shutdown
+ exit
+router ospf 10
+ router-id 3.3.3.3
+ network 192.168.3.0 0.0.0.255 area 0
+ network 10.0.23.0 0.0.0.3 area 0
+ network 10.0.13.0 0.0.0.3 area 0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- verify ----------------
+show ip route ospf
+show ip ospf neighbor
+show ip ospf database
+show ip protocols
+ping 192.168.3.10        // from PC1

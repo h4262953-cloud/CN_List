@@ -1,0 +1,32 @@
+// Experiment 2(a): Setting Up Small Computer Networks and Hands-on Networking
+//
+// Problem Statement:
+// Set up a small wired and wireless network of 2 to 4 computers using a Hub/Switch/Access Point. This includes
+// installation of LAN cards, preparation of cables, installation and configuration of an access point, assigning
+// unique IP addresses and use of the ping utility. Practise the network commands ping, pathping,
+// ipconfig/ifconfig, arp, netstat, nbtstat, nslookup, route, traceroute/tracert and nmap.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+// ---- Windows command prompt commands ----
+ping 127.0.0.1                // test own TCP/IP stack
+ping <IP of another PC>       // test connectivity to a neighbour
+ping google.com               // test internet + DNS
+pathping google.com           // route + packet loss per hop
+ipconfig /all                 // IP, mask, gateway, MAC, DNS of this PC
+arp -a                        // IP -> MAC table (ARP cache)
+netstat -an                   // open ports and connections
+netstat -r                    // routing table
+netstat -s                    // protocol statistics
+nbtstat -n                    // NetBIOS names of this PC
+nslookup google.com           // DNS lookup
+route print                   // routing table
+tracert google.com            // hops to a destination
+nmap -p 1-100 <IP>            // port scan
+
+// ---- Packet Tracer: wired + wireless LAN ----
+// 1. Place a switch + 2 PCs (copper straight-through cables) and an Access Point + 2 laptops.
+// 2. Replace each laptop's wired NIC with a wireless card (WPC300N); set the AP SSID, e.g. CNLab.
+// 3. Desktop > IP Configuration on each device, same network, e.g.:
+//      PC0 192.168.1.10   PC1 192.168.1.11   Laptop0 192.168.1.20   Laptop1 192.168.1.21   mask 255.255.255.0
+// 4. Desktop > Command Prompt:  ping 192.168.1.11 (wired)  and  ping 192.168.1.20 (wireless)

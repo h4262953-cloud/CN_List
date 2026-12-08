@@ -1,0 +1,97 @@
+// Experiment 9: Dynamic Routing Using RIP
+//
+// Problem Statement:
+// To configure and implement dynamic routing using the Routing Information Protocol (RIP) in Cisco Packet Tracer and verify
+// connectivity between different networks.
+//
+// Note: the PDF only has Packet Tracer screenshots for this experiment (no code).
+// The commands below are the working configuration from my own Packet Tracer lab files.
+// Topology: same triangle of R1, R2, R3 with one PC per router on G0/0.
+// PC1 172.16.1.10 gw .1 | PC2 172.16.2.10 gw .1 | PC3 172.16.3.10 gw .1 (mask 255.255.255.0)
+
+// ---------------- R1 ----------------
+enable
+configure terminal
+hostname R1
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 172.16.1.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.1.12.1 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 10.1.13.1 255.255.255.252
+ no shutdown
+ exit
+router rip
+ version 2
+ no auto-summary
+ network 172.16.0.0
+ network 10.0.0.0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R2 ----------------
+enable
+configure terminal
+hostname R2
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 172.16.2.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.1.12.2 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 10.1.23.1 255.255.255.252
+ no shutdown
+ exit
+router rip
+ version 2
+ no auto-summary
+ network 172.16.0.0
+ network 10.0.0.0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- R3 ----------------
+enable
+configure terminal
+hostname R3
+no ip domain-lookup
+interface GigabitEthernet0/0
+ ip address 172.16.3.1 255.255.255.0
+ no shutdown
+ exit
+interface GigabitEthernet0/1
+ ip address 10.1.23.2 255.255.255.252
+ no shutdown
+ exit
+interface GigabitEthernet0/2
+ ip address 10.1.13.2 255.255.255.252
+ no shutdown
+ exit
+router rip
+ version 2
+ no auto-summary
+ network 172.16.0.0
+ network 10.0.0.0
+ passive-interface GigabitEthernet0/0
+ exit
+end
+write memory
+
+// ---------------- verify ----------------
+show ip route rip
+show ip protocols
+show ip rip database
+ping 172.16.3.10        // from PC1
